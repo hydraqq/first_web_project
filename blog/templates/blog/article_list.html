@@ -7,40 +7,33 @@
     <div class="container-fluid py-3">
         <h1 class="display-5 fw-bold">Технологии и IT</h1>
         <p class="col-md-8 fs-4">Разборы, обзоры и новости из мира компьютеров, программирования и цифровых технологий.</p>
-        <a class="btn btn-primary btn-lg" href="#">Читать статьи</a>
+        <a class="btn btn-primary btn-lg" href="#">Написать статью</a>
     </div>
 </div>
 
 <div class="row g-4">
-    <div class="col-12 col-md-4">
+    {% for article in articles %}
+    <div class="col-12 col-md-6 col-lg-4">
         <div class="card h-100 shadow-sm">
-            <img src="https://placehold.co/600x200/1a1a2e/white?text=TechBlog" class="card-img-top" alt="Статья">
+            <img src="https://placehold.co/600x200/1a1a2e/white?text=TechBlog"
+                 class="card-img-top" alt="{{ article.title }}" style="height:200px;object-fit:cover;">
             <div class="card-body d-flex flex-column">
-                <h5 class="card-title">Обзор процессора AMD Ryzen 9</h5>
-                <p class="card-text text-muted flex-grow-1">Подробный тест флагманского процессора в играх и рабочих задачах.</p>
-                <a href="#" class="btn btn-sm btn-primary mt-2">Читать</a>
+                <h5 class="card-title">{{ article.title }}</h5>
+                <p class="card-text text-muted small flex-grow-1">{{ article.excerpt|truncatewords:20 }}</p>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <small class="text-muted">{{ article.created_at|date:"d.m.Y" }}</small>
+                    <a href="#" class="btn btn-sm btn-primary">Читать</a>
+                </div>
             </div>
         </div>
     </div>
-    <div class="col-12 col-md-4">
-        <div class="card h-100 shadow-sm">
-            <img src="https://placehold.co/600x200/0d1117/white?text=TechBlog" class="card-img-top" alt="Статья">
-            <div class="card-body d-flex flex-column">
-                <h5 class="card-title">Linux для новичков: с чего начать</h5>
-                <p class="card-text text-muted flex-grow-1">Пошаговое руководство по переходу на Linux: выбор дистрибутива и установка.</p>
-                <a href="#" class="btn btn-sm btn-primary mt-2">Читать</a>
-            </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info text-center">
+            <h5>Статей пока нет</h5>
+            <p>К сожалению, материалов пока нет. Заходите позже!</p>
         </div>
     </div>
-    <div class="col-12 col-md-4">
-        <div class="card h-100 shadow-sm">
-            <img src="https://placehold.co/600x200/161b22/white?text=TechBlog" class="card-img-top" alt="Статья">
-            <div class="card-body d-flex flex-column">
-                <h5 class="card-title">10 AI-инструментов для разработчика</h5>
-                <p class="card-text text-muted flex-grow-1">Подборка нейросетевых помощников, которые ускоряют написание кода.</p>
-                <a href="#" class="btn btn-sm btn-primary mt-2">Читать</a>
-            </div>
-        </div>
-    </div>
+    {% endfor %}
 </div>
 {% endblock %}

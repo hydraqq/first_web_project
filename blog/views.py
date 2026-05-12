@@ -1,10 +1,12 @@
 ﻿from django.shortcuts import render
+from .models import Article
 
 
 def index(request):
+    articles = Article.objects.all()
     context = {
         'title': 'Главная страница',
-        'welcome_text': 'Добро пожаловать в TechBlog!',
+        'articles': articles,
     }
     return render(request, 'blog/article_list.html', context)
 
