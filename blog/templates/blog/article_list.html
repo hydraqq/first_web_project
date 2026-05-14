@@ -7,7 +7,6 @@
     <div class="container-fluid py-3">
         <h1 class="display-5 fw-bold">Технологии и IT</h1>
         <p class="col-md-8 fs-4">Разборы, обзоры и новости из мира компьютеров, программирования и цифровых технологий.</p>
-        <a class="btn btn-primary btn-lg" href="#">Написать статью</a>
     </div>
 </div>
 
@@ -22,7 +21,7 @@
                 <p class="card-text text-muted small flex-grow-1">{{ article.excerpt|truncatewords:20 }}</p>
                 <div class="d-flex justify-content-between align-items-center mt-2">
                     <small class="text-muted">{{ article.created_at|date:"d.m.Y" }}</small>
-                    <a href="#" class="btn btn-sm btn-primary">Читать</a>
+                    <a href="{% url 'article_detail' article.pk %}" class="btn btn-sm btn-primary">Читать</a>
                 </div>
             </div>
         </div>
