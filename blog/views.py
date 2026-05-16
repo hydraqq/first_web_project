@@ -1,5 +1,6 @@
-﻿from django.shortcuts import render, get_object_or_404
+﻿from django.shortcuts import render, get_object_or_404, redirect
 from .models import Article
+from .forms import FeedbackForm
 
 
 def index(request):
@@ -14,5 +15,12 @@ def article_detail(request, pk):
 
 
 def about(request):
-    context = {'welcome_text': 'Добро пожаловать в TechBlog!'}
-    return render(request, 'blog/about.html', context)
+    return render(request, 'blog/about.html')
+
+
+def contact_view(request):
+    form = FeedbackForm(request.POST or None)
+    if form.is_valid():
+        print(form.cleaned_data)
+        return redirect('article_list')
+    return render(request, 'blog/contact.html', {'form': form})
