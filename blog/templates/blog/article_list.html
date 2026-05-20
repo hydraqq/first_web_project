@@ -6,20 +6,47 @@
 <div class="p-5 mb-4 bg-dark text-white rounded-3">
     <div class="container-fluid py-3">
         <h1 class="display-5 fw-bold">Технологии и IT</h1>
-        <p class="col-md-8 fs-4">Разборы, обзоры и новости из мира компьютеров, программирования и цифровых технологий.</p>
+        <p class="col-md-8 fs-4">
+            Разборы, обзоры и новости из мира компьютеров, программирования и цифровых технологий.
+        </p>
+        {% if user.is_authenticated %}
+        <a class="btn btn-primary btn-lg" href="{% url 'article_create' %}">Написать статью</a>
+        {% else %}
+        <a class="btn btn-outline-light btn-lg" href="{% url 'login' %}">Войти и писать</a>
+        {% endif %}
     </div>
 </div>
+
+{% if tag %}
+<div class="mb-4">
+    <h4>Статьи с тегом: <span class="badge bg-secondary">{{ tag.name }}</span></h4>
+    <a href="{% url 'article_list' %}" class="btn btn-sm btn-outline-secondary mt-1">Все статьи</a>
+</div>
+{% endif %}
 
 <div class="row g-4">
     {% for article in articles %}
     <div class="col-12 col-md-6 col-lg-4">
         <div class="card h-100 shadow-sm">
+            {% if article.image %}
+            <img src="{{ article.image.url }}" class="card-img-top" alt="{{ article.title }}"
+                 style="height:200px;object-fit:cover;">
+            {% else %}
             <img src="https://placehold.co/600x200/1a1a2e/white?text=TechBlog"
-                 class="card-img-top" alt="{{ article.title }}" style="height:200px;object-fit:cover;">
+                 class="card-img-top" alt="Заглушка" style="height:200px;object-fit:cover;">
+            {% endif %}
             <div class="card-body d-flex flex-column">
                 <h5 class="card-title">{{ article.title }}</h5>
-                <p class="card-text text-muted small flex-grow-1">{{ article.excerpt|truncatewords:20 }}</p>
-                <div class="d-flex justify-content-between align-items-center mt-2">
+                <p class="card-text text-muted small flex-grow-1">
+                    {{ article.excerpt|truncatewords:20 }}
+                </p>
+                <div class="mt-2 mb-2">
+                    {% for tag in article.tags.all %}
+                    <a href="{% url 'tag_articles' tag.pk %}"
+                       class="badge bg-secondary text-decoration-none me-1">{{ tag.name }}</a>
+                    {% endfor %}
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
                     <small class="text-muted">{{ article.created_at|date:"d.m.Y" }}</small>
                     <a href="{% url 'article_detail' article.pk %}" class="btn btn-sm btn-primary">Читать</a>
                 </div>
@@ -28,11 +55,34 @@
     </div>
     {% empty %}
     <div class="col-12">
-        <div class="alert alert-info text-center">
+        <div class="alert alert-info text-center py-4">
             <h5>Статей пока нет</h5>
-            <p>К сожалению, материалов пока нет. Заходите позже!</p>
+            <p class="mb-2">Будьте первым, кто поделится знаниями!</p>
+            {% if user.is_authenticated %}
+            <a href="{% url 'article_create' %}" class="btn btn-primary">Написать первую статью</a>
+            {% endif %}
         </div>
     </div>
     {% endfor %}
 </div>
+
+{% if is_paginated %}
+<nav class="mt-4" aria-label="Страницы">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">← Назад</a>
+        </li>
+        {% endif %}
+        <li class="page-item active">
+            <span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        </li>
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}">Вперёд →</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
 {% endblock %}

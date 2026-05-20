@@ -4,7 +4,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib import messages
 from django.urls import reverse_lazy
 from django.views.generic import CreateView
-from .models import Article
+from .models import Article, Tag
 from .forms import FeedbackForm, ArticleForm
 
 
@@ -22,11 +22,12 @@ def article_detail(request, pk):
 @login_required
 def article_create(request):
     if request.method == 'POST':
-        form = ArticleForm(request.POST)
+        form = ArticleForm(request.POST, request.FILES)
         if form.is_valid():
             article = form.save(commit=False)
             article.author = request.user
             article.save()
+            form.save_m2m()
             messages.success(request, 'Статья успешно опубликована!')
             return redirect('article_detail', pk=article.pk)
     else:
@@ -38,7 +39,7 @@ def article_create(request):
 def article_update(request, pk):
     article = get_object_or_404(Article, pk=pk)
     if request.method == 'POST':
-        form = ArticleForm(request.POST, instance=article)
+        form = ArticleForm(request.POST, request.FILES, instance=article)
         if form.is_valid():
             form.save()
             messages.success(request, 'Статья обновлена.')
@@ -46,6 +47,12 @@ def article_update(request, pk):
     else:
         form = ArticleForm(instance=article)
     return render(request, 'blog/article_form.html', {'form': form, 'title': 'Редактировать статью'})
+
+
+def tag_articles(request, pk):
+    tag = get_object_or_404(Tag, pk=pk)
+    articles = Article.objects.filter(tags=tag)
+    return render(request, 'blog/article_list.html', {'articles': articles, 'tag': tag})
 
 
 def about(request):
