@@ -1,5 +1,5 @@
 ﻿from django import forms
-from .models import Article
+from .models import Article, Comment
 
 
 class FeedbackForm(forms.Form):
@@ -29,3 +29,13 @@ class ArticleForm(forms.ModelForm):
             'image': forms.ClearableFileInput(attrs={'class': 'form-control'}),
             'tags': forms.SelectMultiple(attrs={'class': 'form-select'}),
         }
+
+
+class CommentForm(forms.ModelForm):
+    class Meta:
+        model = Comment
+        fields = ['text']
+        widgets = {
+            'text': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Ваш комментарий...'}),
+        }
+        labels = {'text': 'Комментарий'}

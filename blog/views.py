@@ -5,7 +5,7 @@ from django.contrib import messages
 from django.urls import reverse_lazy
 from django.views.generic import CreateView
 from .models import Article, Tag
-from .forms import FeedbackForm, ArticleForm
+from .forms import FeedbackForm, ArticleForm, CommentForm
 
 
 def index(request):
@@ -16,7 +16,8 @@ def index(request):
 
 def article_detail(request, pk):
     article = get_object_or_404(Article, pk=pk)
-    return render(request, 'blog/article_detail.html', {'article': article})
+    comment_form = CommentForm()
+    return render(request, 'blog/article_detail.html', {'article': article, 'comment_form': comment_form})
 
 
 @login_required
@@ -47,6 +48,33 @@ def article_update(request, pk):
     else:
         form = ArticleForm(instance=article)
     return render(request, 'blog/article_form.html', {'form': form, 'title': 'Редактировать статью'})
+
+
+@login_required
+def article_delete(request, pk):
+    article = get_object_or_404(Article, pk=pk)
+    if article.author != request.user:
+        return redirect('article_detail', pk=pk)
+    if request.method == 'POST':
+        article.delete()
+        messages.success(request, 'Статья удалена.')
+        return redirect('article_list')
+    return render(request, 'blog/article_confirm_delete.html', {'object': article})
+
+
+@login_required
+def add_comment(request, pk):
+    article = get_object_or_404(Article, pk=pk)
+    form = CommentForm(request.POST)
+    if form.is_valid():
+        comment = form.save(commit=False)
+        comment.article = article
+        comment.author = request.user
+        comment.save()
+        messages.success(request, 'Комментарий добавлен.')
+    else:
+        messages.error(request, 'Ошибка при добавлении комментария.')
+    return redirect('article_detail', pk=pk)
 
 
 def tag_articles(request, pk):
