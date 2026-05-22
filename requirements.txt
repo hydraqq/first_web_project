@@ -1,4 +1,4 @@
-﻿Django==5.0.6
-psycopg[binary]==3.1.19
+﻿Django==6.0.5
+psycopg[binary]==3.2.13
 python-dotenv==1.0.1
-Pillow==10.3.0
+Pillow
